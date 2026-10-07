@@ -19,7 +19,7 @@ static const char *layer_name(uint8_t layer) {
 
 static bool process_long_thumb_enter(uint16_t keycode, keyrecord_t *record);
 static void arm_thumb_space_repeat(uint16_t keycode, keyrecord_t *record);
-static void update_status_leds(layer_state_t state, uint8_t unicode_mode);
+static void update_status_leds(layer_state_t state);
 
 #define THUMB_REPEAT_TERM 200
 
@@ -33,34 +33,6 @@ static bool left_thumb_repeating  = false;
 static bool right_thumb_repeating = false;
 
 /* TODO: Use US International keymap in order to prevent some of the more common letters to be sent as Unicode */
-
-const uint32_t PROGMEM unicode_map[] = {
-  [NEO2_L1_AND_2_AE_LOWERCASE] = 0x00e4,
-  [NEO2_L1_AND_2_AE_UPPERCASE] = 0x00c4,
-  [NEO2_L1_AND_2_OE_LOWERCASE] = 0x00f6,
-  [NEO2_L1_AND_2_OE_UPPERCASE] = 0x00d6,
-  [NEO2_L1_AND_2_UE_LOWERCASE] = 0x00fc,
-  [NEO2_L1_AND_2_UE_UPPERCASE] = 0x00dc,
-  [NEO2_L1_AND_2_SS_LOWERCASE] = 0x00df,
-  [NEO2_L1_AND_2_SS_UPPERCASE] = 0x1e9e,
-  [NEO2_L1_AND_2_BULLET] = 0x2022,
-  [NEO2_L1_AND_2_DEGREE] = 0x00b0,
-  [NEO2_L1_AND_2_SECTION] = 0x00a7,
-  [NEO2_L1_AND_2_ANGLEQUOTE_RIGHT] = 0x00bb,
-  [NEO2_L1_AND_2_ANGLEQUOTE_LEFT] = 0x00ab,
-  [NEO2_L1_AND_2_EURO] = 0x20ac,
-  [NEO2_L1_AND_2_DOUBLEQUOTE_LOW] = 0x201e,
-  [NEO2_L1_AND_2_DOUBLEQUOTE_LEFT] = 0x201c,
-  [NEO2_L1_AND_2_DOUBLEQUOTE_RIGHT] = 0x201d,
-  [NEO2_L1_AND_2_DASH_EN] = 0x2013,
-  [NEO2_L1_AND_2_DASH_EM] = 0x2014,
-  [NEO2_L1_AND_2_DEAD_ACUTE] = 0x0301,
-  [NEO2_L1_AND_2_DEAD_GRAVE] = 0x0300,
-  [NEO2_L1_AND_2_DEAD_CIRCUMFLEX] = 0x0302,
-  [NEO2_L1_AND_2_DEAD_CEDILLA] = 0x0327,
-  [NEO2_L1_AND_2_DEAD_TILDE] = 0x0303,
-  [NEO2_L1_AND_2_DEAD_CARON] = 0x030c
-};
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 /* Keymap 0: Basic layer
@@ -197,7 +169,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_NO,
     KC_F13, KC_F14, KC_F15, KC_F16, KC_F17, KC_F18,
     KC_F19, KC_F20, KC_F21, KC_F22, KC_F23, KC_F24,
-    KC_NO,
+    KC_NUM_LOCK,
 
     // Central pair: Linux and Windows/WinCompose
     KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, UC_LINX,
@@ -314,11 +286,19 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-  if (process_long_thumb_enter(keycode, record)) {
-    return false;
-  }
+  /*
+     * Character processing comes first so Accent+Space is resolved
+     * before the custom Space-repeat and Enter behavior.
+     */
+    if (!process_neo2_character(keycode, record)) {
+        return false;
+    }
 
-  arm_thumb_space_repeat(keycode, record);
+    if (process_long_thumb_enter(keycode, record)) {
+        return false;
+    }
+
+    arm_thumb_space_repeat(keycode, record);
 
   switch (keycode) {
 
@@ -496,7 +476,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
         NEO2_LAYER_6
     );
 
-    update_status_leds(state, default_layer_state);
+    update_status_leds(state);
 
 #ifdef CONSOLE_ENABLE
     uprintf("LAYER:%s\n", layer_name(get_highest_layer(state)));
@@ -506,7 +486,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 }
 
 void keyboard_post_init_user(void) {
-  update_status_leds(layer_state, default_layer_state);
+  update_status_leds(layer_state);
 }
 
 void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
@@ -522,7 +502,8 @@ void matrix_scan_user(void) {
 }
 
 void unicode_input_mode_set_user(uint8_t input_mode) {
-    update_status_leds(layer_state, input_mode);
+    (void)input_mode;
+    update_status_leds(layer_state);
 }
 
 static bool process_long_thumb_enter(uint16_t keycode, keyrecord_t *record) {
@@ -580,11 +561,8 @@ static void arm_thumb_space_repeat(uint16_t keycode, keyrecord_t *record) {
     }
 }
 
-static void update_status_leds(
-    layer_state_t state,
-    layer_state_t default_state
-) {
-    uint8_t layer = get_highest_layer(state | default_state);
+static void update_status_leds(layer_state_t state) {
+    uint8_t layer = get_highest_layer(state | default_layer_state);
 
     ergodox_board_led_off();
     ergodox_right_led_1_off();  // red

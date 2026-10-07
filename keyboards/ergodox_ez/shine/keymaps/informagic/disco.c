@@ -1,12 +1,26 @@
 #include "disco.h"
 #include <stdlib.h>
 
+#define DISCO_FRAME_INTERVAL 20
+static uint16_t disco_frame_timer = 0;
+
 bool disco_mode_enabled = false;
 uint16_t animation_timer = 0;
 struct disco_state disco_left  = {0};
 struct disco_state disco_right = {0};
 
 void check_disco_mode(uint16_t keycode, keyrecord_t *record) {
+  if (!disco_mode_enabled) {
+        return;
+    }
+
+    if (timer_elapsed(disco_frame_timer) < DISCO_FRAME_INTERVAL) {
+        return;
+    }
+
+  disco_frame_timer = timer_read();
+
+
   if (disco_mode_enabled) {
     if (record->event.pressed) {
       if (record->event.key.row < 7) {

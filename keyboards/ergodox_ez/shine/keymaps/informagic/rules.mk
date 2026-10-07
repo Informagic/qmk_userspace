@@ -11,4 +11,4 @@ UNICODEMAP_ENABLE = yes
 MOUSEKEY_ENABLE = yes
 DEBOUNCE_TYPE = sym_defer_pk
 
-SRC += disco.c
+SRC += disco.c neo2chars.c
