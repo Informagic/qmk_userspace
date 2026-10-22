@@ -2,7 +2,7 @@
 # See rules at https://docs.qmk.fm/#/config_options?id=the-rulesmk-file
 CONSOLE_ENABLE = yes
 COMMAND_ENABLE = no
-ORYX_ENABLE = yes
+ORYX_ENABLE = no # saves space in the firmware
 SPACE_CADET_ENABLE = no
 COMBO_ENABLE = yes
 LTO_ENABLE = yes

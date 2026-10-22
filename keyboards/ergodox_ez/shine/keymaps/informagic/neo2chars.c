@@ -1,31 +1,25 @@
 #include "keymap.h"
 
-/*
- * Unicode-map entries used by UP() keycodes.
- *
- * The designated initializers make the relationship explicit, but the
- * indices must still agree with enum unicode_names in neo2chars.h.
- */
 const uint32_t PROGMEM unicode_map[] = {
-    [NEO2_L1_AND_2_AE_LOWERCASE]     = 0x00E4, /* ä */
-    [NEO2_L1_AND_2_AE_UPPERCASE]     = 0x00C4, /* Ä */
-    [NEO2_L1_AND_2_OE_LOWERCASE]     = 0x00F6, /* ö */
-    [NEO2_L1_AND_2_OE_UPPERCASE]     = 0x00D6, /* Ö */
-    [NEO2_L1_AND_2_UE_LOWERCASE]     = 0x00FC, /* ü */
-    [NEO2_L1_AND_2_UE_UPPERCASE]     = 0x00DC, /* Ü */
-    [NEO2_L1_AND_2_SS_LOWERCASE]     = 0x00DF, /* ß */
-    [NEO2_L1_AND_2_SS_UPPERCASE]     = 0x1E9E, /* ẞ */
-    [NEO2_L1_AND_2_BULLET]           = 0x2022, /* • */
-    [NEO2_L1_AND_2_DEGREE]           = 0x00B0, /* ° */
-    [NEO2_L1_AND_2_SECTION]          = 0x00A7, /* § */
-    [NEO2_L1_AND_2_ANGLEQUOTE_RIGHT] = 0x00BB, /* » */
-    [NEO2_L1_AND_2_ANGLEQUOTE_LEFT]  = 0x00AB, /* « */
-    [NEO2_L1_AND_2_EURO]             = 0x20AC, /* € */
-    [NEO2_L1_AND_2_DOUBLEQUOTE_LOW]  = 0x201E, /* „ */
-    [NEO2_L1_AND_2_DOUBLEQUOTE_LEFT] = 0x201C, /* “ */
-    [NEO2_L1_AND_2_DOUBLEQUOTE_RIGHT]= 0x201D, /* ” */
-    [NEO2_L1_AND_2_DASH_EN]          = 0x2013, /* – */
-    [NEO2_L1_AND_2_DASH_EM]          = 0x2014  /* — */
+    [NEO2_L1_AND_2_AE_LOWERCASE]      = 0x00E4, /* ä */
+    [NEO2_L1_AND_2_AE_UPPERCASE]      = 0x00C4, /* Ä */
+    [NEO2_L1_AND_2_OE_LOWERCASE]      = 0x00F6, /* ö */
+    [NEO2_L1_AND_2_OE_UPPERCASE]      = 0x00D6, /* Ö */
+    [NEO2_L1_AND_2_UE_LOWERCASE]      = 0x00FC, /* ü */
+    [NEO2_L1_AND_2_UE_UPPERCASE]      = 0x00DC, /* Ü */
+    [NEO2_L1_AND_2_SS_LOWERCASE]      = 0x00DF, /* ß */
+    [NEO2_L1_AND_2_SS_UPPERCASE]      = 0x1E9E, /* ẞ */
+    [NEO2_L1_AND_2_BULLET]            = 0x2022, /* • */
+    [NEO2_L1_AND_2_DEGREE]            = 0x00B0, /* ° */
+    [NEO2_L1_AND_2_SECTION]           = 0x00A7, /* § */
+    [NEO2_L1_AND_2_ANGLEQUOTE_RIGHT]  = 0x00BB, /* » */
+    [NEO2_L1_AND_2_ANGLEQUOTE_LEFT]   = 0x00AB, /* « */
+    [NEO2_L1_AND_2_EURO]              = 0x20AC, /* € */
+    [NEO2_L1_AND_2_DOUBLEQUOTE_LOW]   = 0x201E, /* „ */
+    [NEO2_L1_AND_2_DOUBLEQUOTE_LEFT]  = 0x201C, /* “ */
+    [NEO2_L1_AND_2_DOUBLEQUOTE_RIGHT] = 0x201D, /* ” */
+    [NEO2_L1_AND_2_DASH_EN]           = 0x2013, /* – */
+    [NEO2_L1_AND_2_DASH_EM]           = 0x2014  /* — */
 };
 
 typedef enum {
@@ -45,11 +39,6 @@ typedef struct {
 } accent_entry_t;
 
 static accent_t pending_accent = ACCENT_NONE;
-
-/*
- * When a press is replaced with a complete Unicode operation, suppress
- * the corresponding key-release event too.
- */
 static uint16_t suppressed_release_keycode = KC_NO;
 
 static const accent_entry_t acute_map[] PROGMEM = {
@@ -122,20 +111,14 @@ static bool shift_is_active(void) {
     return (modifiers & MOD_MASK_SHIFT) != 0;
 }
 
-static accent_t accent_from_keycode(
-    uint16_t keycode,
-    bool shifted
-) {
+static accent_t accent_from_keycode(uint16_t keycode, bool shifted) {
     switch (keycode) {
         case NEO2_ACUTE_CEDILLA:
             return shifted ? ACCENT_CEDILLA : ACCENT_ACUTE;
-
         case NEO2_GRAVE_TILDE:
             return shifted ? ACCENT_TILDE : ACCENT_GRAVE;
-
         case NEO2_CIRCUMFLEX_CARON:
             return shifted ? ACCENT_CARON : ACCENT_CIRCUMFLEX;
-
         default:
             return ACCENT_NONE;
     }
@@ -143,26 +126,13 @@ static accent_t accent_from_keycode(
 
 static uint16_t spacing_accent_codepoint(accent_t accent) {
     switch (accent) {
-        case ACCENT_ACUTE:
-            return 0x00B4; /* ´ */
-
-        case ACCENT_GRAVE:
-            return 0x0060; /* ` */
-
-        case ACCENT_CIRCUMFLEX:
-            return 0x005E; /* ^ */
-
-        case ACCENT_CEDILLA:
-            return 0x00B8; /* ¸ */
-
-        case ACCENT_TILDE:
-            return 0x007E; /* ~ */
-
-        case ACCENT_CARON:
-            return 0x02C7; /* ˇ */
-
-        default:
-            return 0;
+        case ACCENT_ACUTE:      return 0x00B4; /* ´ */
+        case ACCENT_GRAVE:      return 0x0060; /* ` */
+        case ACCENT_CIRCUMFLEX: return 0x005E; /* ^ */
+        case ACCENT_CEDILLA:    return 0x00B8; /* ¸ */
+        case ACCENT_TILDE:      return 0x007E; /* ~ */
+        case ACCENT_CARON:      return 0x02C7; /* ˇ */
+        default:                return 0;
     }
 }
 
@@ -173,8 +143,7 @@ static uint16_t lookup_in_table(
     bool uppercase
 ) {
     for (uint8_t index = 0; index < count; index++) {
-        uint16_t candidate =
-            pgm_read_word(&table[index].keycode);
+        uint16_t candidate = pgm_read_word(&table[index].keycode);
 
         if (candidate == keycode) {
             return pgm_read_word(
@@ -201,7 +170,6 @@ static uint16_t lookup_accent_codepoint(
                 keycode,
                 uppercase
             );
-
         case ACCENT_GRAVE:
             return lookup_in_table(
                 grave_map,
@@ -209,7 +177,6 @@ static uint16_t lookup_accent_codepoint(
                 keycode,
                 uppercase
             );
-
         case ACCENT_CIRCUMFLEX:
             return lookup_in_table(
                 circumflex_map,
@@ -217,7 +184,6 @@ static uint16_t lookup_accent_codepoint(
                 keycode,
                 uppercase
             );
-
         case ACCENT_CEDILLA:
             return lookup_in_table(
                 cedilla_map,
@@ -225,7 +191,6 @@ static uint16_t lookup_accent_codepoint(
                 keycode,
                 uppercase
             );
-
         case ACCENT_TILDE:
             return lookup_in_table(
                 tilde_map,
@@ -233,7 +198,6 @@ static uint16_t lookup_accent_codepoint(
                 keycode,
                 uppercase
             );
-
         case ACCENT_CARON:
             return lookup_in_table(
                 caron_map,
@@ -241,7 +205,6 @@ static uint16_t lookup_accent_codepoint(
                 keycode,
                 uppercase
             );
-
         default:
             return 0;
     }
@@ -287,7 +250,6 @@ static bool is_passthrough_modifier(uint16_t keycode) {
         case MO(NEO2_LAYER_4):
         case MO(FKEYS):
             return true;
-
         default:
             return false;
     }
@@ -298,36 +260,20 @@ void cancel_neo2_accent(void) {
     suppressed_release_keycode = KC_NO;
 }
 
-bool process_neo2_character(
-    uint16_t keycode,
-    keyrecord_t *record
-) {
+bool process_neo2_character(uint16_t keycode, keyrecord_t *record) {
     bool shifted = shift_is_active();
-
-    /*
-     * The accent positions are now custom keycodes rather than Unicode
-     * map-pair keycodes. Their press arms an accent; neither their press
-     * nor their release is sent to the host.
-     */
-    accent_t selected_accent =
-        accent_from_keycode(keycode, shifted);
+    accent_t selected_accent = accent_from_keycode(keycode, shifted);
 
     if (selected_accent != ACCENT_NONE) {
         if (record->event.pressed) {
             if (pending_accent != ACCENT_NONE) {
                 send_spacing_accent(pending_accent);
             }
-
             pending_accent = selected_accent;
         }
-
         return false;
     }
 
-    /*
-     * Suppress the release corresponding to a press that this module
-     * replaced with a complete Unicode operation.
-     */
     if (!record->event.pressed &&
         keycode == suppressed_release_keycode) {
         suppressed_release_keycode = KC_NO;
@@ -338,46 +284,26 @@ bool process_neo2_character(
         return true;
     }
 
-    /*
-     * Modifier and layer keys do not consume the accent. This permits:
-     *
-     *   Accent, hold Shift thumb, letter
-     *   Accent, change momentary layer, character
-     */
     if (is_passthrough_modifier(keycode)) {
         return true;
     }
 
-    /*
-     * A Shift/Space thumb resolved as a hold must remain Shift.
-     * A resolved tap is handled as Space below.
-     */
     if ((keycode == THUMB_SPACE_LEFT ||
          keycode == THUMB_SPACE_RIGHT) &&
         record->tap.count == 0) {
         return true;
     }
 
-    /*
-     * Ordinary release events do not consume a pending accent.
-     */
     if (!record->event.pressed) {
         return true;
     }
 
-    /*
-     * Escape cancels the pending accent without producing output.
-     */
     if (keycode == KC_ESCAPE) {
         pending_accent = ACCENT_NONE;
         suppressed_release_keycode = keycode;
         return false;
     }
 
-    /*
-     * Accent followed by Space emits the visible spacing form and no
-     * additional Space character.
-     */
     if (keycode == KC_SPACE ||
         keycode == THUMB_SPACE_LEFT ||
         keycode == THUMB_SPACE_RIGHT) {
@@ -407,11 +333,6 @@ bool process_neo2_character(
         return false;
     }
 
-    /*
-     * For an unsupported combination, emit the visible accent first,
-     * clear the pending state, and allow normal processing of the
-     * original key.
-     */
     accent_t accent = pending_accent;
     pending_accent = ACCENT_NONE;
 
