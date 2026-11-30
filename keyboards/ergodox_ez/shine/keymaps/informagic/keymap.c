@@ -365,7 +365,7 @@ bool process_record_user_shifted(uint16_t keycode, keyrecord_t *record) {
         switch (keycode) {
             case NEO2_1:     send_unicode_string("°"); break;
             case NEO2_2:     send_unicode_string("§"); break;
-            case NEO2_3:     SEND_STRING("REDACTED\n"); break;
+            case NEO2_3:     SEND_STRING("Life, the Universe, and Everything.\n"); break;
             case NEO2_4:     send_unicode_string("»"); break;
             case NEO2_5:     send_unicode_string("«"); break;
             case NEO2_6:     SEND_STRING("$"); break;

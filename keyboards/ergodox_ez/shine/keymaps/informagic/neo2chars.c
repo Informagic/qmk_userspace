@@ -260,7 +260,7 @@ void cancel_neo2_accent(void) {
     suppressed_release_keycode = KC_NO;
 }
 
-bool process_neo2_character(uint16_t keycode, keyrecord_t *record) {
+static bool process_neo2_character_core(uint16_t keycode, keyrecord_t *record) {
     bool shifted = shift_is_active();
     accent_t selected_accent = accent_from_keycode(keycode, shifted);
 
@@ -338,4 +338,46 @@ bool process_neo2_character(uint16_t keycode, keyrecord_t *record) {
 
     send_spacing_accent(accent);
     return true;
+}
+
+static bool neo2_pair_codepoint(uint16_t keycode, bool upper, uint32_t *codepoint) {
+    uint8_t index;
+
+    switch (keycode) {
+        case NEO2_AE:
+            index = upper ? NEO2_L1_AND_2_AE_UPPERCASE : NEO2_L1_AND_2_AE_LOWERCASE;
+            break;
+        case NEO2_OE:
+            index = upper ? NEO2_L1_AND_2_OE_UPPERCASE : NEO2_L1_AND_2_OE_LOWERCASE;
+            break;
+        case NEO2_UE:
+            index = upper ? NEO2_L1_AND_2_UE_UPPERCASE : NEO2_L1_AND_2_UE_LOWERCASE;
+            break;
+        case NEO2_SS:
+            index = upper ? NEO2_L1_AND_2_SS_UPPERCASE : NEO2_L1_AND_2_SS_LOWERCASE;
+            break;
+        default:
+            return false;
+    }
+
+    *codepoint = pgm_read_dword(&unicode_map[index]);
+    return true;
+}
+
+bool process_neo2_character(uint16_t keycode, keyrecord_t *record) {
+    if (!process_neo2_character_core(keycode, record)) {
+        return false;
+    }
+
+    uint32_t codepoint;
+    bool upper = shift_is_active() ^ host_keyboard_led_state().caps_lock;
+
+    if (!neo2_pair_codepoint(keycode, upper, &codepoint)) {
+        return true;
+    }
+
+    if (record->event.pressed) {
+        send_unicode_unmodified(codepoint);
+    }
+    return false;
 }
