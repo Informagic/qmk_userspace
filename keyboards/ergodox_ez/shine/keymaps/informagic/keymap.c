@@ -361,6 +361,7 @@ bool process_record_user_shifted(uint16_t keycode, keyrecord_t *record) {
 
     if (shifted) {
         clear_mods();
+        send_keyboard_report();   /* release Shift/Ctrl/etc. in their own report before the Unicode sequence */
 
         switch (keycode) {
             case NEO2_1:     send_unicode_string("°"); break;

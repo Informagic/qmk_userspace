@@ -369,6 +369,13 @@ bool process_neo2_character(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
 
+    if (IS_QK_UNICODE(keycode)) {
+        if (record->event.pressed) {
+            send_unicode_unmodified(QK_UNICODE_GET_CODE_POINT(keycode));
+        }
+        return false;
+    }
+
     uint32_t codepoint;
     bool upper = shift_is_active() ^ host_keyboard_led_state().caps_lock;
 
