@@ -369,22 +369,24 @@ bool process_neo2_character(uint16_t keycode, keyrecord_t *record) {
         return false;
     }
 
-    if (IS_QK_UNICODE(keycode)) {
+    uint32_t codepoint;
+    bool upper = shift_is_active() ^ host_keyboard_led_state().caps_lock;
+
+    if (neo2_pair_codepoint(keycode, upper, &codepoint)) {
+        if (record->event.pressed) {
+            send_unicode_unmodified(codepoint);
+        }
+        return false;
+    }
+
+    /* UC(c) is 0x8000|c. With UNICODEMAP_ENABLE and no UM() keys in use,
+       0xC000 and above are UP() pairs, so only 0x8000..0xBFFF is UC(). */
+    if (IS_QK_UNICODEMAP(keycode)) {
         if (record->event.pressed) {
             send_unicode_unmodified(QK_UNICODE_GET_CODE_POINT(keycode));
         }
         return false;
     }
 
-    uint32_t codepoint;
-    bool upper = shift_is_active() ^ host_keyboard_led_state().caps_lock;
-
-    if (!neo2_pair_codepoint(keycode, upper, &codepoint)) {
-        return true;
-    }
-
-    if (record->event.pressed) {
-        send_unicode_unmodified(codepoint);
-    }
-    return false;
+    return true;
 }
