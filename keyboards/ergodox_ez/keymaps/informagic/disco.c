@@ -1,4 +1,6 @@
 #include "disco.h"
+
+#ifdef INFORMAGIC_HAS_SHINE_STRIP
 #include "rgblight_drivers.h"
 #include "color.h"
 #include <stdlib.h>
@@ -229,3 +231,4 @@ void decrease_brightness(void) {
         }
     }
 }
+#endif

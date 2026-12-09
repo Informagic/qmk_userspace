@@ -20,7 +20,9 @@ static const char *layer_name(uint8_t layer) {
 static bool process_long_thumb_enter(uint16_t keycode, keyrecord_t *record);
 static void arm_thumb_space_repeat(uint16_t keycode, keyrecord_t *record);
 static void update_status_leds(layer_state_t state);
+#ifdef INFORMAGIC_HAS_SHINE_STRIP
 static void set_layer_underglow(layer_state_t state);
+#endif
 
 #define THUMB_REPEAT_TERM 200
 
@@ -225,7 +227,9 @@ combo_t key_combos[COMBO_COUNT] = {
 };
 
 bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
+#ifdef INFORMAGIC_HAS_SHINE_STRIP
     check_disco_mode(keycode, record);
+#endif
 
     switch (keycode) {
         case THUMB_SPACE_LEFT:
@@ -273,6 +277,18 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+#ifndef INFORMAGIC_HAS_SHINE_STRIP
+    // Swallow strip keys before accent handling can emit a pending accent.
+    switch (keycode) {
+        case UNDERGLOW_KEYCODE_RANGE:
+        case RGB_SLD:
+        case HSV_172_255_255:
+        case HSV_86_255_128:
+        case DISCO_TOGGLE:
+            return false;
+    }
+#endif
+
     if (!process_neo2_character(keycode, record)) {
         return false;
     }
@@ -283,6 +299,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     arm_thumb_space_repeat(keycode, record);
 
+#ifdef INFORMAGIC_HAS_SHINE_STRIP
     /* Notify before downstream core RGB repaints, including consumed presets.
      * All reachable mode controls select static mode; none start an effect. */
     switch (keycode) {
@@ -297,8 +314,10 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             invalidate_disco_frame();
             break;
     }
+#endif
 
     switch (keycode) {
+#ifdef INFORMAGIC_HAS_SHINE_STRIP
         case RGB_SLD:
             if (record->event.pressed) {
                 rgblight_mode(1);
@@ -307,21 +326,17 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
         case HSV_172_255_255:
             if (record->event.pressed) {
-#ifdef RGBLIGHT_ENABLE
                 rgblight_enable();
                 rgblight_mode(1);
                 rgblight_sethsv(172, 255, 255);
-#endif
             }
             return false;
 
         case HSV_86_255_128:
             if (record->event.pressed) {
-#ifdef RGBLIGHT_ENABLE
                 rgblight_enable();
                 rgblight_mode(1);
                 rgblight_sethsv(86, 255, 128);
-#endif
             }
             return false;
 
@@ -340,6 +355,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 reset_disco_state();
             }
             return false;
+#endif
 
         case BASE_TOGGLE:
             if (record->event.pressed) {
@@ -416,7 +432,9 @@ layer_state_t layer_state_set_user(layer_state_t state) {
     );
 
     update_status_leds(state);
+#ifdef INFORMAGIC_HAS_SHINE_STRIP
     set_layer_underglow(state);
+#endif
 
 #ifdef CONSOLE_ENABLE
     uprintf("LAYER:%s\n", layer_name(get_highest_layer(state | default_layer_state)));
@@ -427,9 +445,12 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 
 void keyboard_post_init_user(void) {
     update_status_leds(layer_state);
+#ifdef INFORMAGIC_HAS_SHINE_STRIP
     set_layer_underglow(layer_state);
+#endif
 }
 
+#ifdef INFORMAGIC_HAS_SHINE_STRIP
 void matrix_init_user(void) {
     animation_timer = timer_read();
 }
@@ -445,11 +466,14 @@ void suspend_wakeup_init_user(void) {
 void matrix_scan_user(void) {
     decrease_brightness();
 }
+#endif
 
 void unicode_input_mode_set_user(uint8_t input_mode) {
     (void)input_mode;
     update_status_leds(layer_state);
+#ifdef INFORMAGIC_HAS_SHINE_STRIP
     set_layer_underglow(layer_state);
+#endif
 }
 
 static bool process_long_thumb_enter(uint16_t keycode, keyrecord_t *record) {
@@ -551,6 +575,7 @@ static void update_status_leds(layer_state_t state) {
     }
 }
 
+#ifdef INFORMAGIC_HAS_SHINE_STRIP
 static void set_layer_underglow(layer_state_t state) {
     if (disco_mode_enabled) {
         return;
@@ -591,3 +616,4 @@ static void set_layer_underglow(layer_state_t state) {
             break;
     }
 }
+#endif

@@ -1,6 +1,7 @@
 {
     "userspace_version": "1.1",
     "build_targets": [
-        ["ergodox_ez/shine", "informagic"]
+        ["ergodox_ez/shine", "informagic"],
+        ["ergodox_ez/base", "informagic"]
     ]
 }

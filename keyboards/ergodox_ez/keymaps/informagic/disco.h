@@ -3,6 +3,8 @@
 
 #include QMK_KEYBOARD_H
 
+#ifdef INFORMAGIC_HAS_SHINE_STRIP
+
 /* Total width, not radius; this module targets the 30-LED ErgoDox Shine. */
 #define DISCO_WINDOW_LED_COUNT 3
 
@@ -29,5 +31,7 @@ void decrease_brightness(void);
 /* A control/sleep transition may repaint driver RAM outside our cache. */
 void invalidate_disco_frame(void);
 void set_disco_suspended(bool suspended);
+
+#endif
 
 #endif
